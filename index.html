@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klasseavstemning</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f0f0f;
+    color: #e8e8e8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, #ffffff08 1px, transparent 0);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  .card {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  }
+
+  .hex-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+
+  .site-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #666;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+
+  .tagline { font-size: 14px; color: #888; margin-bottom: 28px; line-height: 1.5; }
+
+  .shame-bar {
+    display: none;
+    background: #2a0a0a;
+    border: 1px solid #ff333333;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    font-size: 12px;
+    color: #ff6666;
+    text-align: left;
+    align-items: center;
+    gap: 10px;
+  }
+  .shame-bar.visible { display: flex; }
+  .shame-num { font-size: 22px; font-weight: 700; color: #ff4444; min-width: 28px; }
+
+  .google-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #fff;
+    color: #1a1a1a;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 20px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    margin-bottom: 10px;
+  }
+  .google-btn:hover { background: #f0f0f0; }
+  .google-btn:active { transform: scale(0.98); }
+
+  .roast {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: #2a0a0a;
+    border-left: 3px solid #ff4444;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: #ff9999;
+    text-align: left;
+    line-height: 1.6;
+    animation: slideIn 0.3s ease;
+    display: none;
+  }
+  .roast.visible { display: block; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .footer-text { margin-top: 20px; font-size: 11px; color: #444; }
+
+  /* ── CAPTCHA ── */
+  #captcha-screen { display: none; }
+
+  .captcha-card {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  }
+
+  .captcha-header { font-size: 12px; font-weight: 600; color: #666; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .captcha-subtitle { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .captcha-desc { font-size: 13px; color: #888; margin-bottom: 20px; }
+
+  .captcha-progress-bar { height: 3px; background: #2a2a2a; border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+  .captcha-progress-fill { height: 100%; background: #4ade80; border-radius: 2px; transition: width 0.4s ease; }
+
+  .captcha-shame {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #2a0a0a;
+    border: 1px solid #ff333333;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: #ff6666;
+  }
+  .captcha-shame-num { font-size: 22px; font-weight: 700; color: #ff4444; min-width: 28px; }
+
+  .captcha-q {
+    font-size: 14px;
+    color: #ccc;
+    margin-bottom: 14px;
+    line-height: 1.6;
+    padding: 14px;
+    background: #111;
+    border-radius: 8px;
+    border: 1px solid #2a2a2a;
+    white-space: pre-line;
+  }
+
+  .captcha-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+
+  .copt {
+    background: #111;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    color: #ccc;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 12px 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+    line-height: 1.4;
+  }
+  .copt:hover { border-color: #4ade80; background: #0a1a0a; color: #fff; }
+  .copt.wrong { border-color: #ff4444 !important; background: #2a0a0a !important; color: #ff6666 !important; animation: shake 0.4s ease; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .captcha-roast {
+    font-size: 12px;
+    color: #ff9999;
+    background: #2a0a0a;
+    border-left: 3px solid #ff4444;
+    border-radius: 0 6px 6px 0;
+    padding: 10px 12px;
+    margin-top: 4px;
+    display: none;
+    animation: slideIn 0.3s ease;
+    line-height: 1.5;
+  }
+  .captcha-roast.visible { display: block; }
+
+  /* ── LOCKOUT ── */
+  #lockout-screen { display: none; }
+
+  .lockout-card {
+    background: #1a1a1a;
+    border: 1px solid #ff333322;
+    border-radius: 12px;
+    padding: 40px 32px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(255,50,50,0.1);
+  }
+
+  .lockout-emoji { font-size: 52px; margin-bottom: 16px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  .lockout-title { font-size: 22px; font-weight: 700; color: #ff4444; margin-bottom: 8px; }
+  .lockout-msg { font-size: 14px; color: #888; line-height: 1.7; margin-bottom: 20px; }
+
+  .lockout-stats {
+    background: #111;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+    text-align: left;
+    font-size: 13px;
+    color: #666;
+  }
+  .lockout-stats div { margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .lockout-stats div:last-child { margin-bottom: 0; }
+  .lockout-stats span.val { color: #ff6666; font-weight: 600; }
+
+  .unlock-btn {
+    width: 100%;
+    background: #4ade80;
+    color: #0a0a0a;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    animation: greenPulse 2s infinite alternate;
+  }
+  .unlock-btn:hover { background: #22c55e; }
+  .unlock-btn:active { transform: scale(0.98); }
+
+  @keyframes greenPulse {
+    from { box-shadow: 0 0 0px #4ade8044; }
+    to { box-shadow: 0 0 20px #4ade8066; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1 — LOGIN -->
+<div id="login-screen">
+  <div class="card">
+    <span class="hex-icon">⬡</span>
+    <div class="site-title">Klasseavstemning</div>
+    <h1>Hva skal vi ha på oss?</h1>
+    <p class="tagline">Logg inn for å foreslå antrekk og stemme.</p>
+
+    <div class="shame-bar" id="shame-bar">
+      <div class="shame-num" id="shame-num">0</div>
+      <div>mislykkede forsøk fra <strong>Håkon</strong> er registrert 📋</div>
+    </div>
+
+    <button class="google-btn" onclick="tryLogin()">
+      <svg width="20" height="20" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      Logg inn med Google
+    </button>
+
+    <div class="roast" id="roast-box"></div>
+    <div class="footer-text">vibe-kodet av Alfred</div>
+  </div>
+</div>
+
+<!-- SCREEN 2 — CAPTCHA -->
+<div id="captcha-screen">
+  <div class="captcha-card">
+    <div class="captcha-header">Klasseavstemning — Sikkerhetsverifisering</div>
+    <div class="captcha-subtitle">Er du et menneske?</div>
+    <div class="captcha-desc">Fullfør alle utfordringer for å fortsette. <em>(Håkon kan ikke.)</em></div>
+
+    <div class="captcha-shame">
+      <div class="captcha-shame-num" id="captcha-count">0</div>
+      <div>forsøk totalt fra <strong>Håkon</strong>. Ingen suksess. 😬</div>
+    </div>
+
+    <div class="captcha-progress-bar">
+      <div class="captcha-progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <div class="captcha-q" id="captcha-q"></div>
+    <div class="captcha-opts" id="captcha-opts"></div>
+    <div class="captcha-roast" id="captcha-roast"></div>
+  </div>
+</div>
+
+<!-- SCREEN 3 — LOCKOUT -->
+<div id="lockout-screen">
+  <div class="lockout-card">
+    <div class="lockout-emoji">🔒</div>
+    <div class="lockout-title">Tilgang nektet — permanent</div>
+    <div class="lockout-msg">
+      Gratulerer, <strong>Håkon</strong>.<br>
+      Du har klart å feile på absolutt alle sikkerhetskontroller.<br>
+      Dette er imponerende på feil måte.
+    </div>
+
+    <div class="lockout-stats">
+      <div><span>Bruker</span><span class="val">HÅKON</span></div>
+      <div><span>Totale forsøk</span><span class="val" id="final-count">0</span></div>
+      <div><span>Estimert IQ fra forsøkene</span><span class="val" id="iq-val">beregner...</span></div>
+      <div><span>Tilgangsnivå</span><span class="val">Absolutt ikke</span></div>
+      <div><span>Utestengt til</span><span class="val">Aldri</span></div>
+    </div>
+
+    <button class="unlock-btn" onclick="rickroll()">
+      🔓 &nbsp;Trykk her for å låse opp
+    </button>
+  </div>
+</div>
+
+<script>
+  let totalAttempts = 0;
+  let captchaStep = 0;
+
+  const loginRoasts = [
+    "Google sier nei, Håkon. Det er ikke en teknisk feil.",
+    "Feil konto. Prøvde du å logge inn som noen andre? Flott plan. Virket ikke.",
+    "Tre forsøk. Tre feil. Vi sender deg videre — ikke fordi du fortjener det.",
+    "Google har flagget IP-en din under 'Håkon prøver igjen'. Ikke en god kategori.",
+    "Selv om du hadde riktig passord, ville vi funnet en annen grunn til å nekte deg.",
+  ];
+
+  const captchas = [
+    {
+      q: "Velg alle bilder som IKKE inneholder et gangfelt.\n\n🖼 Bilde A: [gangfelt]\n🖼 Bilde B: [gangfelt]\n🖼 Bilde C: [gangfelt]\n🖼 Bilde D: [gangfelt]",
+      opts: ["🖼 Bilde A", "🖼 Bilde B", "🖼 Bilde C", "🖼 Bilde D"],
+      roast: "Alle bildene hadde gangfelt, Håkon. Absolutt alle. Vi lurte på om du ville merke det."
+    },
+    {
+      q: "Hva er 6 × 9?",
+      opts: ["54", "54", "54", "54"],
+      roast: "Alle fire svarene var 54. Du klarte likevel å svare feil. Vi er imponert."
+    },
+    {
+      q: "Skriv av tegnene du ser:\n\n【 Ĥ̷å̸k̵o̶n̷ ̸e̵r̶ ̷b̸a̵n̶n̷e̸d̵ 】",
+      opts: ["Håkon er banned", "H̷å̸k̵o̶n̷", "HÅKON ER BANNED", "håkon er banned"],
+      roast: "Svaret endret seg mens du leste. Vi oppdaterte det i sanntid. Beklager ingenting."
+    },
+    {
+      q: "Velg alle bilder som inneholder en buss.\n(Det er 9 riktige av 9 totalt)",
+      opts: ["□ Velg alle", "□ Ingen av dem", "□ Noen av dem", "□ Jeg gir opp"],
+      roast: "Det fantes ingen busser. Det har aldri fantes busser. Det vil aldri finnes busser for Håkon."
+    }
+  ];
+
+  function tryLogin() {
+    totalAttempts++;
+    const shameBar = document.getElementById('shame-bar');
+    shameBar.classList.add('visible');
+    document.getElementById('shame-num').textContent = totalAttempts;
+
+    const roastBox = document.getElementById('roast-box');
+    roastBox.textContent = '⚠ ' + loginRoasts[Math.min(totalAttempts - 1, loginRoasts.length - 1)];
+    roastBox.classList.add('visible');
+
+    if (totalAttempts >= 3) {
+      setTimeout(showCaptcha, 1000);
+    }
+  }
+
+  function showCaptcha() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('captcha-screen').style.display = 'block';
+    captchaStep = 0;
+    document.getElementById('captcha-count').textContent = totalAttempts;
+    renderCaptcha();
+  }
+
+  function renderCaptcha() {
+    if (captchaStep >= captchas.length) { showLockout(); return; }
+    const c = captchas[captchaStep];
+    document.getElementById('progress-fill').style.width = (captchaStep / captchas.length * 100) + '%';
+    document.getElementById('captcha-q').textContent = c.q;
+    document.getElementById('captcha-roast').textContent = '';
+    document.getElementById('captcha-roast').classList.remove('visible');
+
+    const optsEl = document.getElementById('captcha-opts');
+    optsEl.innerHTML = '';
+    c.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'copt';
+      btn.textContent = opt;
+      btn.onclick = () => handleAnswer(btn, c);
+      optsEl.appendChild(btn);
+    });
+  }
+
+  function handleAnswer(btn, c) {
+    totalAttempts++;
+    document.getElementById('captcha-count').textContent = totalAttempts;
+    document.querySelectorAll('.copt').forEach(b => b.disabled = true);
+    btn.classList.add('wrong');
+    const roastEl = document.getElementById('captcha-roast');
+    roastEl.textContent = c.roast;
+    roastEl.classList.add('visible');
+    setTimeout(() => { captchaStep++; renderCaptcha(); }, 1800);
+  }
+
+  function showLockout() {
+    document.getElementById('captcha-screen').style.display = 'none';
+    document.getElementById('lockout-screen').style.display = 'block';
+    document.getElementById('final-count').textContent = totalAttempts;
+    document.getElementById('iq-val').textContent = Math.max(8, 90 - totalAttempts * 5) + ' (og synkende)';
+  }
+
+  function rickroll() {
+    window.location.href = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+  }
+</script>
+</body>
+</html>
